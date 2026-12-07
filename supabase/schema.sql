@@ -1,6 +1,6 @@
 -- ============================================================
 -- ALIMAXS — Supabase bazasi. SQL Editor'da BUTUNLAY ishga tushiring.
--- 1) Pastdagi 'ataboyevsherali18@EMAIL.COM' ni o‘z emailingizga almashtiring.
+-- 1) Pastdagi 'ataboyevsherali18@email.com' ni o‘z emailingizga almashtiring.
 -- ============================================================
 
 create table if not exists public.products (
