@@ -1,48 +1,47 @@
-# Alimaxs Online Store — ishlab chiqarish (production) versiyasi
+# ALIMAXS — do‘kon + admin panel
 
-Mijozlar buyurtmasi, mahsulotlar, ombor, to‘lov holati — hammasi **Supabase** bazasida saqlanadi.
-Do‘kon va admin istalgan qurilmadan (iPhone, Android, iPad, kompyuter) bir xil ma’lumotni ko‘radi.
+- **Sayt:** `/` — mijozlar uchun (savat, o‘lcham/rang tanlash, chegirma, WhatsApp / Telegram / Instagram orqali buyurtma, "Buyurtmalarim")
+- Mijoz buyurtmani boshqa telefonda ham **raqam + telefon** bilan topishi mumkin ("Buyurtmalarim" → qidirish)
+- **Admin panel:** `/admin/` — login va parol bilan, istalgan telefon yoki kompyuterdan
 
-```
-index.html          do‘kon (mijozlar)
-admin/index.html    admin panel  →  saytingiz.netlify.app/admin
-assets/config.js    ← Supabase manzili va kaliti shu yerga yoziladi
-assets/*.js, *.css  kod va dizayn
-supabase/schema.sql baza + xavfsizlik qoidalari (RLS)
-supabase/seed.sql   demo mahsulotlar (ixtiyoriy)
-```
+Bu loyiha SEVENTY9 tuzilmasida: **Supabase kerak emas**. Buyurtma saytdan avtomatik admin panelga tushadi
+(Netlify Functions + Netlify Blobs). Mahsulot, rasm, buyurtmalar Netlify'da saqlanadi.
 
-## O‘rnatish (taxminan 15 daqiqa)
+Admin panelda: Statistika (daromad, foyda, to‘lovlar, ombor, kanallar), Buyurtmalar (holat, "Pul tushdi" tasdiqlash),
+Mahsulotlar (tur, o‘lcham va har o‘lchamning qoldig‘i, rang/dizayn, rasm), Chegirma (foiz, promokod), Sozlamalar (telefon, kanallar, karta).
+**Saqlash** bosilishi bilan sayt yangilanadi (mijozlarda ~20 soniyagacha kechikishi mumkin).
 
-1. **supabase.com** → New project (Region: Frankfurt). Parolni saqlab qo‘ying.
-2. **SQL Editor** → New query:
-   - `supabase/schema.sql` ichidagi `SIZNING@EMAIL.COM` ni o‘z emailingizga almashtiring, hammasini nusxalab **Run** bosing.
-   - Xato chiqsa, xato matnini menga yuboring.
-   - (ixtiyoriy) `supabase/seed.sql` ni ham ishga tushiring — demo mahsulotlar qo‘shiladi.
-3. **Authentication → Users → Add user**: o‘sha email va parol (Auto Confirm User ✔).
-   **Authentication → Sign In / Providers → Email**: "Allow new users to sign up" ni **o‘chiring**.
-4. **Project Settings → API**: `Project URL` va `anon public` kalitini `assets/config.js` ga yozing.
-5. Papkadagi hamma narsani GitHub'ga yuklang → Netlify'da shu repository'ni ulang (build command bo‘sh).
-6. `/admin` ga kiring (email + parol) → Sozlamalarda telefon, WhatsApp, Telegram, Instagram, **karta raqami** ni kiriting → Mahsulotlar → o‘zingiznikini qo‘shing (demo mahsulotlarni o‘chiring).
+## 1. GitHub'ga yuklash
+1. https://github.com/new da bo‘sh repo oching (masalan `alimaxs`)
+2. Zipni oching, ichidagi fayl va papkalarni (`index.html`, `css`, `js`, `admin`, `data`, `netlify`, `netlify.toml`, `package.json` …) repoga yuklang:
+   **Add file → Upload files**. (Kompyuterda: `git init`, `git add .`, `git commit`, `git push`.)
 
-## Qanday ishlaydi
-- Mijoz buyurtma berganda **narx va ombor serverda qayta tekshiriladi** (mijoz narxni o‘zgartira olmaydi, qoldiqdan ortiq sota olmaydi). Bir vaqtda ikki kishi oxirgi mahsulotni olsa, birinchisiga tushadi.
-- Buyurtma ikki marta bosilsa ham bitta yaratiladi. Bitta telefondan soatiga 5 tadan ortiq buyurtma qabul qilinmaydi.
-- Mijoz tanlagan chat (WhatsApp/Telegram/Instagram) sizning profilingiz bilan ochiladi, buyurtma matni (raqam, mahsulot, o‘lcham, summa, karta) tayyor holda.
-- Mijoz kartaga to‘laydi, chekni chatga yuboradi. Pul tushganini ko‘rgach: Admin → Buyurtmalar → **Pul tushdi — tasdiqlash**.
-- Mijozning "Buyurtmalarim" bo‘limi holatni serverdan oladi (har 30 soniyada yangilanadi).
-- Admin yangi buyurtmani ~25 soniyada ko‘radi (tab sarlavhasida son chiqadi).
+## 2. Netlify'ga ulash
+1. https://app.netlify.com → **Add new site → Import an existing project → GitHub** → repoyni tanlang → **Deploy**
+2. **Site configuration → Environment variables** ga 3 ta qiymat qo‘shing:
 
-## Tekshiruv ro‘yxati (o‘rnatgach, 5 daqiqa)
-- [ ] Do‘kon ochiladi, mahsulotlar ko‘rinadi (telefon va kompyuterda).
-- [ ] Mahsulot → o‘lcham → savat → buyurtma berish → chat ochiladi.
-- [ ] Admin → Buyurtmalarda shu buyurtma ko‘rinadi, "Pul tushdi" bosilsa mijozda holat o‘zgaradi.
-- [ ] Admin → Mahsulotlar → rasm yuklash ishlaydi.
-- [ ] Mijoz telefonidan `/admin` ga kirib bo‘lmaydi (parolsiz).
+| Nomi | Qiymati |
+|---|---|
+| `ADMIN_USER` | login (masalan `admin`) |
+| `ADMIN_PASSWORD` | kuchli parol |
+| `SESSION_SECRET` | uzun tasodifiy matn (30+ belgi) |
 
-## Muhim
-- `anon` kalit ochiq bo‘lishi normal — himoya bazadagi RLS qoidalarida (schema.sql).
-- Admin ruxsati `admins` jadvalidagi emaillarga beriladi. Yangi admin: avval Authentication → Users da yarating, keyin Sozlamalar → Administratorlarga qo‘shing.
-- Ko‘p mijoz: Supabase bepul tarifi boshlanishga yetadi. Kuniga yuzlab buyurtma va kuchli trafik bo‘lsa Pro tarifga o‘ting.
-- Admin panel oxirgi 1000 ta buyurtmani ko‘rsatadi. Eskilari bazada saqlanadi.
-- Ombor qoldig‘ini admin va mijozlar bir vaqtda o‘zgartirganda xavfsizlik uchun bekor qilish/ombor tugmalari serverda atomik ishlaydi; mahsulotni tahrirlashda esa saqlash tugmasi bosilgan paytdagi qoldiq yoziladi (tahrirlashdan oldin fresh yuklanadi).
+3. **Deploys → Trigger deploy → Deploy site**. Tayyor: `https://SAYT.netlify.app/admin/`
+4. Admin → **Sozlamalar**: telefon, WhatsApp raqam (998…), Telegram va Instagram nik, **karta raqami** va karta egasini kiriting.
+5. **Mahsulotlar**: demo mahsulotlarni o‘zingiznikiga almashtiring (rasm yuklash telefondan ham ishlaydi).
+
+## Buyurtma va to‘lov tartibi
+1. Mijoz tovar, rang va o‘lchamni tanlab, tanlagan chat (WhatsApp / Telegram / Instagram) tugmasini bosadi.
+2. Buyurtma **darhol admin panelga tushadi** (narx va ombor serverda tekshiriladi), keyin mijozning chat oynasi sizning profilingiz bilan ochiladi, buyurtma matni (raqam, tovarlar, o‘lcham, summa, karta) tayyor holda.
+3. Mijoz kartaga to‘laydi va chekni chatga yuboradi. Pul tushganini ko‘rgach: Admin → Buyurtmalar → **Pul tushdi — tasdiqlash**.
+
+## IDE / ko‘rish rejimi
+Server (/api) bo‘lmagan joyda (masalan telefondagi IDE) sayt `data/seed.json` dagi namunaviy mahsulotlarni ko‘rsatadi. Buyurtma bunda ham chat (WhatsApp/Telegram/Instagram) orqali yuboriladi, lekin admin panelga yozilmaydi. Admin panel, rasm yuklash va to‘liq buyurtma faqat Netlify'da ishlaydi.
+
+## Eslatmalar
+- Parolni o‘zgartirish: Netlify'da `ADMIN_PASSWORD` ni o‘zgartirib, qayta deploy qiling.
+- Tannarx (cost) mijozlarga ko‘rinmaydi — faqat adminga.
+- Bir telefon raqamidan soatiga 5 tadan ortiq buyurtma qabul qilinmaydi (spamdan himoya).
+- Admin panel oxirgi 300 ta buyurtmani ko‘rsatadi; eskilari saqlanadi.
+- Netlify Blobs'da "tranzaksiya" yo‘q: bir vaqtda juda ko‘p buyurtma kelganda tizim qayta urinadi, lekin kuniga minglab buyurtma bo‘lsa, keyinroq Supabase kabi to‘laqonli bazaga o‘tish tavsiya etiladi.
+- Mahalliy sinash: `npx netlify dev` va `.env` faylga `ADMIN_USER`, `ADMIN_PASSWORD`, `SESSION_SECRET` yozing.
